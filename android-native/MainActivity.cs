@@ -21,25 +21,29 @@ public sealed class MainActivity : Activity
         base.OnCreate(savedInstanceState);
         Window?.AddFlags(WindowManagerFlags.Fullscreen | WindowManagerFlags.KeepScreenOn);
 
-        _game = new GameSurface(this);
+        var game = new GameSurface(this);
+        _game = game;
+
         var root = new FrameLayout(this);
-        root.AddView(_game, new FrameLayout.LayoutParams(
+        root.AddView(game, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MatchParent,
             ViewGroup.LayoutParams.MatchParent));
 
         var controls = new LinearLayout(this)
         {
-            Orientation = Orientation.Horizontal,
-            Gravity = GravityFlags.Bottom | GravityFlags.CenterHorizontal
+            Orientation = Orientation.Horizontal
         };
         controls.SetPadding(24, 12, 24, 24);
 
-        AddControl(controls, "◀", () => _game.SetInput(GameInput.Left, true),
-            () => _game.SetInput(GameInput.Left, false));
-        AddControl(controls, "▶", () => _game.SetInput(GameInput.Right, true),
-            () => _game.SetInput(GameInput.Right, false));
-        AddControl(controls, "A", () => _game.SetInput(GameInput.Jump, true),
-            () => _game.SetInput(GameInput.Jump, false));
+        AddControl(controls, "◀",
+            () => game.SetInput(GameInput.Left, true),
+            () => game.SetInput(GameInput.Left, false));
+        AddControl(controls, "▶",
+            () => game.SetInput(GameInput.Right, true),
+            () => game.SetInput(GameInput.Right, false));
+        AddControl(controls, "A",
+            () => game.SetInput(GameInput.Jump, true),
+            () => game.SetInput(GameInput.Jump, false));
 
         var overlay = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WrapContent,
@@ -51,9 +55,9 @@ public sealed class MainActivity : Activity
 
     private void AddControl(LinearLayout parent, string label, Action down, Action up)
     {
-        var button = new Button(this) { Text = label };
-        button.SetAlpha(0.78f);
+        var button = new Button(this) { Text = label, Alpha = 0.78f };
         button.SetOnTouchListener(new TouchButtonListener(down, up));
+
         var lp = new LinearLayout.LayoutParams(112, 88);
         lp.SetMargins(10, 0, 10, 0);
         parent.AddView(button, lp);
@@ -71,21 +75,25 @@ public sealed class MainActivity : Activity
         _game?.OnResume();
     }
 
-    private sealed class TouchButtonListener(Action down, Action up) : Java.Lang.Object, View.IOnTouchListener
+    private sealed class TouchButtonListener(Action down, Action up)
+        : Java.Lang.Object, View.IOnTouchListener
     {
         public bool OnTouch(View? view, MotionEvent? e)
         {
             if (e is null) return false;
+
             if (e.Action == MotionEventActions.Down)
             {
                 down();
                 return true;
             }
+
             if (e.Action is MotionEventActions.Up or MotionEventActions.Cancel)
             {
                 up();
                 return true;
             }
+
             return true;
         }
     }
