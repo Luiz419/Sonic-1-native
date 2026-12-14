@@ -67,15 +67,10 @@ internal static class SonicSprite
         for (var row = 0; row < 8; row++)
         for (var column = 0; column < 8; column++)
         {
-            // Mega Drive 4bpp tiles are planar: four bytes per scanline,
-            // one bitplane per byte (not two packed pixels per byte).
-            var bit = 7 - column;
-            var colorIndex = 0;
-            for (var plane = 0; plane < 4; plane++)
-            {
-                var planeByte = art[start + row * 4 + plane];
-                colorIndex |= ((planeByte >> bit) & 1) << plane;
-            }
+            // Sonic.unc in this disassembly is stored as two 4-bit pixels
+            // per byte, in scanline order (high nibble first).
+            var packed = art[start + row * 4 + column / 2];
+            var colorIndex = (column & 1) == 0 ? packed >> 4 : packed & 0x0F;
             if (colorIndex == 0)
                 continue;
 
