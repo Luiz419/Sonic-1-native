@@ -35,7 +35,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
     private int _program;
     private int _position;
     private int _texCoord;
-    private int _textureUniform;
+    private int _textureUniform;\n    private int _colorUniform;\n    private int _texturedUniform;
     private int _sonicTexture;
     private long _lastFrameNs;
     private float _sonicX = -0.45f;
@@ -79,7 +79,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
 
         _position = GLES20.GlGetAttribLocation(_program, "aPosition");
         _texCoord = GLES20.GlGetAttribLocation(_program, "aTexCoord");
-        _textureUniform = GLES20.GlGetUniformLocation(_program, "uTexture");
+        _textureUniform = GLES20.GlGetUniformLocation(_program, "uTexture");\n        _colorUniform = GLES20.GlGetUniformLocation(_program, "uColor");\n        _texturedUniform = GLES20.GlGetUniformLocation(_program, "uTextured");
         _lastFrameNs = Java.Lang.JavaSystem.NanoTime();
     }
 
@@ -162,7 +162,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         GLES20.GlEnableVertexAttribArray(_position);
         GLES20.GlVertexAttribPointer(_position, 2, GLES20.GlFloat, false, 0, buffer);
         GLES20.GlDisableVertexAttribArray(_texCoord);
-        GLES20.GlUniform4f(_textureUniform, r, g, b, a);
+        GLES20.GlUniform1f(_texturedUniform, 0f);\n        GLES20.GlUniform4f(_colorUniform, r, g, b, a);
         GLES20.GlDrawArrays(GLES20.GlTriangleStrip, 0, 4);
     }
 
@@ -214,7 +214,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         GLES20.GlBlendFunc(GLES20.GlSrcAlpha, GLES20.GlOneMinusSrcAlpha);
         GLES20.GlActiveTexture(GLES20.GlTexture0);
         GLES20.GlBindTexture(GLES20.GlTexture2d, _sonicTexture);
-        GLES20.GlUniform1i(_textureUniform, 0);
+        GLES20.GlUniform1i(_textureUniform, 0);\n        GLES20.GlUniform1f(_texturedUniform, 1f);
 
         GLES20.GlEnableVertexAttribArray(_position);
         GLES20.GlVertexAttribPointer(_position, 2, GLES20.GlFloat, false, 0, vertexBuffer);
