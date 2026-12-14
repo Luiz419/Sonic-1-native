@@ -8,15 +8,18 @@ on:
       - ".github/workflows/android-native.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
@@ -38,8 +41,20 @@ jobs:
         working-directory: android-native
         run: dotnet build Sonic1Native.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk
 
+      - name: Verify APK output
+        working-directory: android-native
+        shell: bash
+        run: |
+          APK_PATH="$(find bin/Release/net10.0-android -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "APK não encontrado na pasta de saída."
+            find bin/Release/net10.0-android -maxdepth 2 -type f -print || true
+            exit 1
+          fi
+          echo "APK gerado: $APK_PATH"
+
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: sonic1-native-bootstrap-apk
           path: android-native/bin/Release/net10.0-android/*.apk
