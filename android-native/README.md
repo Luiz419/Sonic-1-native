@@ -1,31 +1,42 @@
-# Sonic 1 Native — Android engine bootstrap
+# Sonic 1 Native — Android native engine
 
-This folder starts a **native Android game implementation**. It does not contain or call a Mega Drive emulator.
+This project is a native Android reimplementation. It does not execute a Mega Drive ROM and does not include a Mega Drive emulator.
 
-## Current milestone
+## Current milestone: original Sonic player sprite
 
-- .NET for Android application target.
-- Fullscreen landscape activity.
-- OpenGL ES 2 rendering surface.
-- Touch controls wired to a small native movement test.
-- Continuous render loop with frame delta time.
+- Native Android activity and OpenGL ES 2 renderer.
+- Touch controls for left, right and jump.
+- Import the user's original Sonic 1 disassembly ZIP from inside the app.
+- Reads artunc/Sonic.unc, palette/Sonic.bin and the standing-frame tile layout from the Sonic 1 source data.
+- Builds Sonic's original 4bpp sprite texture at runtime and saves the imported art privately on the device.
+- Basic horizontal movement and jump arc.
 
-The red rectangle is only a temporary player placeholder. It is **not** Sonic artwork and this is **not yet a playable Green Hill build**.
+## Importing the original data
 
-## Next implementation milestones
+1. Open the app.
+2. Tap **IMPORTAR SONIC 1**.
+3. Select the genuine s1disasm-AS.zip archive (not the Sonic 2 Nick Arcade archive).
+4. The app extracts only the original Sonic sprite art and palette it needs. The ZIP itself is not copied into the public repository.
 
-1. Decode the original disassembly's 4bpp art and palettes into engine textures.
-2. Parse the original GHZ level layout, 16x16 block mappings and 256x256 chunk mappings.
-3. Implement Sonic movement state, ground angle, slopes, rolling, jumping and collision sampling.
-4. Load GHZ object placements and implement rings, monitors, bridges and enemies.
-5. Add title screen, music/SFX, save data and Marble Zone transition.
+The archive must contain:
+- artunc/Sonic.unc
+- palette/Sonic.bin
+
+## What is still a placeholder
+
+The ground strip and sky are temporary. Green Hill Zone's actual level art, background layers, tile mappings and collision have not been integrated yet. The standing sprite is currently used for the player; walk/run/roll animation frames are the next player-art task.
+
+## Next milestones
+
+1. Decode and render Green Hill's original level tiles, palette and background.
+2. Decode the GHZ 16x16 Enigma mappings and 256x256 Kosinski chunk mappings.
+3. Load GHZ level layout and spawn position.
+4. Replace the simple movement test with Sonic's ground speed, inertia, slopes, rolling and collision.
+5. Add rings, monitors, Motobug, Crabmeat, bridges and other GHZ objects.
+6. Add the remaining zones, title screen, music/SFX and save data.
 
 ## Build
 
-Open this folder in an environment with the .NET 10 Android workload installed and build:
-
 ```sh
-dotnet build Sonic1Native.csproj -c Release
+dotnet build Sonic1Native.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk
 ```
-
-The uploaded disassembly is the data/reference source. It is not copied into this folder yet; asset conversion will be added as a separate, reproducible import step.
