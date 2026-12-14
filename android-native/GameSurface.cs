@@ -39,7 +39,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
     private int _sonicTexture;
     private long _lastFrameNs;
     private float _sonicX = -0.45f;
-    private float _sonicY = -0.58f;
+    private float _sonicY = -0.51f;
     private float _velocityY;
     private bool _wasJumpPressed;
 
@@ -112,7 +112,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         _sonicX = Math.Clamp(_sonicX + direction * 0.85f * dt, -0.88f, 0.88f);
 
         var jumpPressed = (input & GameInput.Jump) != 0;
-        if (jumpPressed && !_wasJumpPressed && _sonicY <= -0.579f)
+        if (jumpPressed && !_wasJumpPressed && _sonicY <= -0.509f)
             _velocityY = 1.55f;
         _wasJumpPressed = jumpPressed;
 
