@@ -53,7 +53,7 @@ internal static class SonicSprite
             var red = ((word >> 1) & 7) * 255 / 7;
             var green = ((word >> 5) & 7) * 255 / 7;
             var blue = ((word >> 9) & 7) * 255 / 7;
-            colors[i] = i == 0 ? Color.Transparent : Color.Argb(255, red, green, blue);
+            colors[i] = i == 0 ? Color.Transparent : new Color(Color.Argb(255, red, green, blue));
         }
         return colors;
     }
