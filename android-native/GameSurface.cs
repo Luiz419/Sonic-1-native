@@ -189,7 +189,7 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
             _sonicX - 0.105f, _sonicY - 0.21f,
             _sonicX + 0.105f, _sonicY - 0.21f
         };
-        var texCoords = new float[] { 0f, 1f, 1f, 1f, 0f, 0f, 1f, 0f };
+        var texCoords = new float[] { 0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f };
 
         using var vertexBuffer = Java.Nio.ByteBuffer
             .AllocateDirect(vertices.Length * sizeof(float))
