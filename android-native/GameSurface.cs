@@ -35,7 +35,9 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
     private int _program;
     private int _position;
     private int _texCoord;
-    private int _textureUniform;\n    private int _colorUniform;\n    private int _texturedUniform;
+    private int _textureUniform;
+    private int _colorUniform;
+    private int _texturedUniform;
     private int _sonicTexture;
     private long _lastFrameNs;
     private float _sonicX = -0.45f;
@@ -47,8 +49,8 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         "attribute vec2 aPosition; attribute vec2 aTexCoord; varying vec2 vTexCoord;" +
         "void main(){ gl_Position=vec4(aPosition,0.0,1.0); vTexCoord=aTexCoord; }";
     private const string FragmentShader =
-        "precision mediump float; uniform sampler2D uTexture; varying vec2 vTexCoord;" +
-        "void main(){ gl_FragColor=texture2D(uTexture,vTexCoord); }";
+        "precision mediump float; uniform sampler2D uTexture; uniform vec4 uColor; uniform float uTextured; varying vec2 vTexCoord;" +
+        "void main(){ gl_FragColor = (uTextured > 0.5) ? texture2D(uTexture,vTexCoord) : uColor; }";
 
     public void SetInput(GameInput input, bool pressed)
     {
@@ -79,7 +81,9 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
 
         _position = GLES20.GlGetAttribLocation(_program, "aPosition");
         _texCoord = GLES20.GlGetAttribLocation(_program, "aTexCoord");
-        _textureUniform = GLES20.GlGetUniformLocation(_program, "uTexture");\n        _colorUniform = GLES20.GlGetUniformLocation(_program, "uColor");\n        _texturedUniform = GLES20.GlGetUniformLocation(_program, "uTextured");
+        _textureUniform = GLES20.GlGetUniformLocation(_program, "uTexture");
+        _colorUniform = GLES20.GlGetUniformLocation(_program, "uColor");
+        _texturedUniform = GLES20.GlGetUniformLocation(_program, "uTextured");
         _lastFrameNs = Java.Lang.JavaSystem.NanoTime();
     }
 
@@ -118,22 +122,19 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
 
         _velocityY -= 3.8f * dt;
         _sonicY += _velocityY * dt;
-        if (_sonicY < -0.58f)
+        if (_sonicY < -0.51f)
         {
-            _sonicY = -0.58f;
+            _sonicY = -0.51f;
             _velocityY = 0f;
         }
 
         GLES20.GlClear(GLES20.GlColorBufferBit);
         GLES20.GlUseProgram(_program);
 
-        // Green Hill-inspired placeholder ground remains until the real level
-        // tile/chunk pipeline is implemented in the next milestone.
+        // Temporary ground until Green Hill's original tile/chunk pipeline is integrated.
         DrawGround();
         if (_sonicTexture != 0)
             DrawSonic();
-        else
-            DrawImportHint();
     }
 
     private void DrawGround()
@@ -141,13 +142,6 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         GLES20.GlDisable(GLES20.GlBlend);
         var vertices = new float[] { -1f, -0.72f, 1f, -0.72f, -1f, -1f, 1f, -1f };
         DrawSolid(vertices, 0.22f, 0.62f, 0.24f, 1f);
-    }
-
-    private void DrawImportHint()
-    {
-        // No fake player placeholder: the app waits for the authentic source art.
-        var vertices = new float[] { -0.025f, -0.08f, 0.025f, -0.08f, -0.025f, -0.12f, 0.025f, -0.12f };
-        DrawSolid(vertices, 1f, 1f, 1f, 0f);
     }
 
     private void DrawSolid(float[] vertices, float r, float g, float b, float a)
@@ -162,7 +156,8 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         GLES20.GlEnableVertexAttribArray(_position);
         GLES20.GlVertexAttribPointer(_position, 2, GLES20.GlFloat, false, 0, buffer);
         GLES20.GlDisableVertexAttribArray(_texCoord);
-        GLES20.GlUniform1f(_texturedUniform, 0f);\n        GLES20.GlUniform4f(_colorUniform, r, g, b, a);
+        GLES20.GlUniform1f(_texturedUniform, 0f);
+        GLES20.GlUniform4f(_colorUniform, r, g, b, a);
         GLES20.GlDrawArrays(GLES20.GlTriangleStrip, 0, 4);
     }
 
@@ -214,7 +209,8 @@ internal sealed class NativeGameRenderer : Java.Lang.Object, GLSurfaceView.IRend
         GLES20.GlBlendFunc(GLES20.GlSrcAlpha, GLES20.GlOneMinusSrcAlpha);
         GLES20.GlActiveTexture(GLES20.GlTexture0);
         GLES20.GlBindTexture(GLES20.GlTexture2d, _sonicTexture);
-        GLES20.GlUniform1i(_textureUniform, 0);\n        GLES20.GlUniform1f(_texturedUniform, 1f);
+        GLES20.GlUniform1i(_textureUniform, 0);
+        GLES20.GlUniform1f(_texturedUniform, 1f);
 
         GLES20.GlEnableVertexAttribArray(_position);
         GLES20.GlVertexAttribPointer(_position, 2, GLES20.GlFloat, false, 0, vertexBuffer);
