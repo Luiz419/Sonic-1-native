@@ -44,21 +44,21 @@ internal static class SonicSprite
         return bitmap;
     }
 
-    private static int[] DecodePalette(byte[] data)
+    private static Color[] DecodePalette(byte[] data)
     {
-        var colors = new int[16];
+        var colors = new Color[16];
         for (var i = 0; i < colors.Length; i++)
         {
             var word = (data[i * 2] << 8) | data[i * 2 + 1];
             var red = ((word >> 1) & 7) * 255 / 7;
             var green = ((word >> 5) & 7) * 255 / 7;
             var blue = ((word >> 9) & 7) * 255 / 7;
-            colors[i] = i == 0 ? Color.Transparent : new Color(Color.Argb(255, red, green, blue));
+            colors[i] = i == 0 ? new Color(Color.Transparent) : new Color(Color.Argb(255, red, green, blue));
         }
         return colors;
     }
 
-    private static void DrawTile(Bitmap target, byte[] art, int tile, int x, int y, int[] colors)
+    private static void DrawTile(Bitmap target, byte[] art, int tile, int x, int y, Color[] colors)
     {
         var start = checked(tile * 32);
         if (start < 0 || start + 32 > art.Length)
